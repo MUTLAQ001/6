@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>المقيّم الآلي — جامعة القصيم</title>
-    <meta name="theme-color" content="#08090c">
+    <meta name="theme-color" content="#0c131a" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#e8edf1" media="(prefers-color-scheme: light)">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Alexandria:wght@600;700&display=swap" rel="stylesheet">
@@ -12,224 +13,188 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
         :root {
-            --primary: #6ea8ff;
-            --primary-dark: #4b7dcc;
-            --primary-soft: rgba(110, 168, 255, 0.12);
-            --primary-glow: rgba(110, 168, 255, 0.35);
-            --success: #34d399;
-            --warn: #fbbf24;
-            --bg: #08090c;
-            --card: rgba(18, 20, 26, 0.72);
-            --card-solid: #14161d;
-            --border: rgba(255, 255, 255, 0.08);
-            --border-strong: rgba(255, 255, 255, 0.16);
-            --text: #e7e9ee;
-            --text-muted: #8b909c;
-            --font-title: "Alexandria", "IBM Plex Sans Arabic", sans-serif;
-            --font-body: "IBM Plex Sans Arabic", sans-serif;
-            --radius: 14px;
-            --anim: 0.28s cubic-bezier(0.22, 0.61, 0.36, 1);
+            color-scheme: dark;
+            --bg: #0c131a; --panel: #111a23; --surface: #18232e; --sunk: #0f171f;
+            --line: rgba(255,255,255,.07); --line2: rgba(255,255,255,.15);
+            --ink: #e9eef3; --mute: #8b97a4;
+            --acc: #2db5a3; --acc-ink: #03211d; --ok: #3ecf8e; --warn: #f0b44c;
+            --title: "Alexandria", "IBM Plex Sans Arabic", sans-serif;
+            --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
         }
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-        body {
-            margin: 0; font-family: var(--font-body);
-            background: var(--bg); color: var(--text);
-            min-height: 100vh; display: flex; justify-content: center; align-items: center;
-            padding: 1.25rem; overflow-x: hidden;
+        @media (prefers-color-scheme: light) {
+            :root {
+                color-scheme: light;
+                --bg: #e8edf1; --panel: #ffffff; --surface: #f2f5f8; --sunk: #f6f8fa;
+                --line: #e4e9ee; --line2: #cbd4dc;
+                --ink: #0f1a24; --mute: #5d6b78;
+                --acc: #0d8b7c; --acc-ink: #ffffff; --ok: #0f8a5b; --warn: #a86a00;
+            }
         }
-        #glow {
-            position: fixed; top: -10%; left: 50%; width: 70vmax; height: 70vmax;
-            transform: translateX(-50%);
-            background: radial-gradient(circle, rgba(110,168,255,0.10) 0%, transparent 60%);
-            filter: blur(60px); border-radius: 50%; z-index: -1; pointer-events: none;
-            animation: drift 24s infinite alternate ease-in-out;
-        }
-        @keyframes drift { to { transform: translateX(-50%) scale(1.15); } }
-        #grid {
-            position: fixed; inset: 0; z-index: -2; opacity: 0.5;
-            background-image: radial-gradient(rgba(255,255,255,0.04) 1px, transparent 1px);
-            background-size: 44px 44px;
-            mask-image: radial-gradient(circle at 50% 30%, #000 30%, transparent 75%);
-            -webkit-mask-image: radial-gradient(circle at 50% 30%, #000 30%, transparent 75%);
-        }
-        .card {
-            position: relative; width: 100%; max-width: 460px;
-            background: var(--card); border: 1px solid var(--border);
-            border-radius: 24px; padding: 2rem;
-            backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
-            box-shadow: 0 30px 60px -20px rgba(0,0,0,0.6);
-            animation: rise 0.5s ease-out; max-height: 96vh; overflow-y: auto;
-        }
-        @keyframes rise { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
+        * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+        html, body { height: 100%; }
+        body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 16px; background: var(--bg); color: var(--ink); font: 15px/1.6 "IBM Plex Sans Arabic", Tahoma, sans-serif; }
+        :focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+        @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
-        .brand { text-align: center; margin-bottom: 1.75rem; }
-        .brand-txt h1 { font-family: var(--font-title); font-size: 1.55rem; font-weight: 700; margin: 0; color: #fff; letter-spacing: -0.3px; }
-        .brand-txt span { font-size: 0.78rem; color: var(--text-muted); font-weight: 500; margin-top: 4px; display: inline-block; }
+        .card { width: 100%; max-width: 400px; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 20px; animation: rise .35s ease-out; }
+        @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 
-        .device-icon-wrap {
-            width: 62px; height: 62px; margin: 0 auto 1rem;
-            border-radius: 16px; background: var(--primary-soft);
-            border: 1px solid rgba(110,168,255,0.2);
-            display: flex; align-items: center; justify-content: center;
-        }
-        .device-icon-wrap i { font-size: 1.9rem; color: var(--primary); }
+        .head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+        .mark { width: 44px; height: 44px; border-radius: 13px; border: 1px solid var(--line2); display: grid; place-items: center; color: var(--acc); flex: none; }
+        .head h1 { margin: 0; font: 700 21px/1.2 var(--title); }
+        .head p { margin: 2px 0 0; font-size: 13px; color: var(--mute); }
 
-        .device-section { display: none; text-align: center; }
-        .device-section.active { display: block; animation: fade 0.4s ease; }
-        @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+        .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--sunk); margin-bottom: 18px; }
+        .tab { height: 38px; border: 0; border-radius: 9px; background: none; color: var(--mute); font: 600 14px "IBM Plex Sans Arabic", sans-serif; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; transition: background .2s, color .2s; }
+        .tab i { font-size: 17px; }
+        .tab[aria-selected="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 0 0 1px var(--line2); }
+        .tab[aria-selected="true"] i { color: var(--acc); }
 
-        h2.title { font-family: var(--font-title); font-size: 1.35rem; font-weight: 700; margin: 0 0 8px; color: #fff; }
-        p.desc { color: var(--text-muted); margin: 0 0 1.5rem; font-size: 0.95rem; line-height: 1.7; }
+        .pane[hidden] { display: none; }
 
-        .bookmark-btn {
-            display: inline-flex; align-items: center; gap: 10px;
-            background: linear-gradient(90deg, var(--primary-dark), var(--primary));
-            color: #fff; text-decoration: none; padding: 15px 28px; border-radius: 99px;
-            font-family: var(--font-title); font-weight: 700; font-size: 1.05rem;
-            cursor: grab; box-shadow: 0 8px 24px var(--primary-glow); transition: var(--anim); margin-bottom: 0.5rem;
-        }
-        .bookmark-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 32px var(--primary-glow); }
-        .bookmark-btn:active { cursor: grabbing; }
+        .primary { width: 100%; height: 52px; border: 0; border-radius: 13px; display: flex; align-items: center; justify-content: center; gap: 9px; background: var(--acc); color: var(--acc-ink); text-decoration: none; font: 700 16px var(--title); cursor: pointer; transition: filter .2s, background .2s; }
+        .primary:hover { filter: brightness(1.08); }
+        .primary i { font-size: 20px; font-weight: 400; }
+        a.primary { cursor: grab; }
+        a.primary:active { cursor: grabbing; }
+        .primary.done { background: var(--ok); color: #fff; }
 
-        .copy-btn {
-            width: 100%; padding: 15px; border-radius: var(--radius);
-            background: rgba(255,255,255,0.04); border: 1px solid var(--border-strong); color: #fff;
-            font-family: var(--font-body); font-size: 1rem; font-weight: 600; cursor: pointer;
-            transition: var(--anim); display: flex; align-items: center; justify-content: center; gap: 10px;
-        }
-        .copy-btn:hover { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+        .codebox { display: flex; align-items: center; gap: 2px; direction: ltr; margin-bottom: 12px; padding: 10px 12px; border-radius: 11px; background: var(--sunk); border: 1px solid var(--line); font: 600 13px/1.4 var(--mono); color: var(--mute); white-space: nowrap; overflow: hidden; }
+        .codebox .j { display: inline-grid; place-items: center; width: 22px; height: 22px; flex: none; border: 1.5px dashed var(--warn); border-radius: 6px; color: var(--warn); }
+        .codebox b { color: var(--ink); font-weight: 600; }
+        .codebox span:last-child { overflow: hidden; text-overflow: ellipsis; }
 
-        .tutorial-link {
-            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-            margin-top: 12px; color: var(--text-muted); font-size: 0.88rem; text-decoration: none;
-            transition: var(--anim); padding: 9px 18px; border-radius: 99px; border: 1px solid transparent;
-        }
-        .tutorial-link:hover { color: var(--primary); background: var(--primary-soft); border-color: rgba(110,168,255,0.2); }
+        .steps { list-style: none; margin: 16px 0 0; padding: 0; counter-reset: s; display: grid; gap: 9px; }
+        .steps li { counter-increment: s; display: flex; align-items: center; gap: 11px; font-size: 14px; }
+        .steps li::before { content: counter(s); width: 24px; height: 24px; flex: none; border-radius: 50%; border: 1px solid var(--line2); display: grid; place-items: center; font: 700 12px/1 var(--title); color: var(--acc); }
+        kbd, code { font: 600 12px/1.5 var(--mono); direction: ltr; display: inline-block; padding: 0 6px; border-radius: 6px; background: var(--surface); border: 1px solid var(--line); color: var(--acc); }
+        code.w { color: var(--warn); }
 
-        .hint {
-            background: rgba(251,191,36,0.08); color: var(--warn);
-            padding: 12px 14px; border-radius: var(--radius); font-size: 0.82rem;
-            margin-top: 1.25rem; border: 1px solid rgba(251,191,36,0.2); line-height: 1.6; text-align: right;
-        }
+        .foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--mute); }
+        .foot a { color: var(--acc); text-decoration: none; font-weight: 600; }
+        .tut { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; }
+        .tut i { font-size: 17px; }
+        .dev a { font-family: var(--title); }
 
-        .steps { text-align: right; margin-top: 1.5rem; border-top: 1px solid var(--border); padding-top: 1.5rem; }
-        .step { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 14px; font-size: 0.9rem; color: var(--text); line-height: 1.6; }
-        .step:last-child { margin-bottom: 0; }
-        .step-num {
-            background: var(--primary-soft); color: var(--primary);
-            width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0; margin-top: 1px;
-            display: flex; align-items: center; justify-content: center;
-            font-family: var(--font-title); font-weight: 700; font-size: 0.8rem;
-        }
-
-        code {
-            background: rgba(0,0,0,0.4); padding: 2px 7px; border-radius: 5px;
-            font-family: "SFMono-Regular", Consolas, monospace; font-size: 0.85em;
-            direction: ltr; display: inline-block; color: var(--primary);
-        }
-
-        .footer { margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--border); font-size: 0.8rem; color: var(--text-muted); text-align: center; }
-        .footer a { color: var(--primary); text-decoration: none; font-family: var(--font-title); font-weight: 600; transition: var(--anim); }
-        .footer a:hover { color: #fff; text-shadow: 0 0 10px var(--primary); }
-
-        ::-webkit-scrollbar { width: 5px; }
-        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 10px; }
-
-        @media (max-width: 480px) {
-            .card { padding: 1.6rem; }
-            .brand-txt h1 { font-size: 1.25rem; }
-            h2.title { font-size: 1.2rem; }
-            p.desc { font-size: 0.88rem; }
+        @media (max-width: 400px) {
+            body { padding: 10px; }
+            .card { padding: 16px; border-radius: 18px; }
+            .steps li { font-size: 13.5px; }
         }
     </style>
 </head>
 <body>
-    <div id="grid"></div>
-    <div id="glow"></div>
-    <div class="card">
-        <div class="brand">
-            <div class="brand-txt">
+    <main class="card">
+        <div class="head">
+            <span class="mark"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8.5 12.5l2.3 2.3 4.7-5"/></svg></span>
+            <div>
                 <h1>المقيّم الآلي</h1>
-                <span>تقييم المقررات — جامعة القصيم</span>
+                <p>تقييم المقررات — جامعة القصيم</p>
             </div>
         </div>
 
-        <div id="pc-view" class="device-section">
-            <div class="device-icon-wrap"><i class="ri-computer-line"></i></div>
-            <h2 class="title">التثبيت على الكمبيوتر</h2>
-            <p class="desc">اسحب الزر إلى شريط الإشارات المرجعية، ثم شغّله في صفحة تقييم المقررات.</p>
-            <a href="javascript:!function(){var e=document.createElement('script');e.src='https://mutlaq001.github.io/6/evaluator.js?v='+Date.now();document.head.appendChild(e)}();" class="bookmark-btn" onclick="return false;">
-                <i class="ri-star-smile-line"></i> المقيّم الآلي
+        <div class="tabs" role="tablist">
+            <button class="tab" role="tab" id="t-pc" aria-controls="pc-view"><i class="ri-computer-line"></i>الكمبيوتر</button>
+            <button class="tab" role="tab" id="t-mob" aria-controls="mobile-view"><i class="ri-smartphone-line"></i>الجوال</button>
+        </div>
+
+        <div class="pane" id="pc-view" role="tabpanel" aria-labelledby="t-pc" hidden>
+            <a href="javascript:!function(){var e=document.createElement('script');e.src='https://mutlaq001.github.io/6/evaluator.js?v='+Date.now();document.head.appendChild(e)}();" class="primary bookmark-btn" onclick="return false;">
+                <i class="ri-drag-move-2-line"></i> المقيّم الآلي
             </a>
-            <div>
-                <a href="https://t.me/Qassim_QU/202" target="_blank" class="tutorial-link">
-                    <i class="ri-play-circle-line"></i> شرح طريقة الاستخدام
-                </a>
-            </div>
-            <div class="steps">
-                <div class="step"><span class="step-num">1</span><span>أظهر شريط الإشارات المرجعية في متصفحك بالضغط على <code>Ctrl+Shift+B</code>.</span></div>
-                <div class="step"><span class="step-num">2</span><span><strong>اسحب الزر الأزرق</strong> بالأعلى وأفلته داخل شريط الإشارات.</span></div>
-                <div class="step"><span class="step-num">3</span><span>افتح صفحة «تقييم المقررات» في موقع الجامعة واضغط على الإشارة.</span></div>
-            </div>
+            <ol class="steps">
+                <li><span>أظهر شريط الإشارات بـ <kbd>Ctrl+Shift+B</kbd></span></li>
+                <li><span><strong>اسحب الزر</strong> وأفلته في الشريط</span></li>
+                <li><span>افتح «تقييم المقررات» واضغط الإشارة</span></li>
+            </ol>
         </div>
 
-        <div id="mobile-view" class="device-section">
-            <div class="device-icon-wrap"><i class="ri-qr-scan-2-line"></i></div>
-            <h2 class="title">التثبيت على الجوال</h2>
-            <p class="desc">انسخ الكود وشغّله في شريط عنوان المتصفح داخل صفحة التقييم.</p>
-            <button class="copy-btn" id="copy-btn"><i class="ri-file-copy-line"></i> نسخ الكود</button>
-            <div>
-                <a href="https://t.me/zalam_0/66" target="_blank" class="tutorial-link">
-                    <i class="ri-play-circle-line"></i> شرح طريقة الاستخدام
-                </a>
-            </div>
-            <div class="hint">
-                <i class="ri-alert-line"></i> <strong>تنبيه:</strong> عند اللصق قد يحذف المتصفح كلمة <code>javascript:</code> من البداية — اكتبها يدوياً إذا اختفت.
-            </div>
-            <div class="steps">
-                <div class="step"><span class="step-num">1</span><span>اضغط زر «نسخ الكود» بالأعلى.</span></div>
-                <div class="step"><span class="step-num">2</span><span>اذهب لصفحة تقييم المقررات في موقع الجامعة.</span></div>
-                <div class="step"><span class="step-num">3</span><span>اضغط على شريط العنوان، الصق الكود، ثم اضغط «ذهاب».</span></div>
-            </div>
+        <div class="pane" id="mobile-view" role="tabpanel" aria-labelledby="t-mob" hidden>
+            <div class="codebox" aria-label="الكود ينسخ بدون حرف j"><span class="j">j</span><b>avascript:</b><span>!function(){var e=document.createElement…</span></div>
+            <button class="primary" id="copy-btn"><i class="ri-file-copy-line"></i> <span>نسخ الكود</span></button>
+            <ol class="steps">
+                <li><span>انسخ الكود — ينسخ بدون حرف <code class="w">j</code></span></li>
+                <li><span>افتح صفحة «تقييم المقررات»</span></li>
+                <li><span>الصق الكود في شريط العنوان</span></li>
+                <li><span>اكتب <code class="w">j</code> في أوله واضغط «ذهاب»</span></li>
+            </ol>
         </div>
 
-        <div class="footer">Developed by <a href="https://t.me/MUTLAQ1" target="_blank">MUTLAQ</a></div>
-    </div>
+        <div class="foot">
+            <a class="tut" id="tut" href="https://t.me/Qassim_QU/202" target="_blank"><i class="ri-play-circle-line"></i>شرح طريقة الاستخدام</a>
+            <span class="dev">Developed by <a href="https://t.me/MUTLAQ1" target="_blank">MUTLAQ</a></span>
+        </div>
+    </main>
 
-    <script>
-        const bookmarkletCode = "javascript:!function(){var e=document.createElement('script');e.src='https://mutlaq001.github.io/6/evaluator.js?v='+Date.now();document.head.appendChild(e)}();";
-        const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-        document.getElementById(isMobile ? 'mobile-view' : 'pc-view').classList.add('active');
+<script>
+{
+    const bookmarkletCode = "javascript:!function(){var e=document.createElement('script');e.src='https://mutlaq001.github.io/6/evaluator.js?v='+Date.now();document.head.appendChild(e)}();";
+    const mobileCode = bookmarkletCode.slice(1);
+    const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    const TUT = { pc: 'https://t.me/Qassim_QU/202', mob: 'https://t.me/zalam_0/66' };
 
-        const swalTheme = { background: 'var(--card-solid, #14161d)', color: '#e7e9ee' };
+    const tabs = { pc: document.getElementById('t-pc'), mob: document.getElementById('t-mob') };
+    const panes = { pc: document.getElementById('pc-view'), mob: document.getElementById('mobile-view') };
+    const tut = document.getElementById('tut');
+    const show = k => {
+        Object.keys(tabs).forEach(x => {
+            tabs[x].setAttribute('aria-selected', String(x === k));
+            tabs[x].tabIndex = x === k ? 0 : -1;
+            panes[x].hidden = x !== k;
+        });
+        tut.href = TUT[k];
+    };
+    Object.entries(tabs).forEach(([k, t]) => {
+        t.addEventListener('click', () => show(k));
+        t.addEventListener('keydown', e => {
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const n = k === 'pc' ? 'mob' : 'pc'; show(n); tabs[n].focus(); }
+        });
+    });
+    show(isMobile ? 'mob' : 'pc');
 
-        document.getElementById('copy-btn').addEventListener('click', function() {
-            navigator.clipboard.writeText(bookmarkletCode).then(() => {
-                const original = this.innerHTML;
-                this.innerHTML = '<i class="ri-check-line"></i> تم النسخ';
-                this.style.borderColor = '#34d399';
-                this.style.color = '#34d399';
-                Swal.fire({
-                    icon: 'success', title: 'تم نسخ الكود',
-                    text: 'اذهب لموقع الجامعة والصقه في شريط العنوان',
-                    timer: 2000, showConfirmButton: false, ...swalTheme
-                });
-                setTimeout(() => {
-                    this.innerHTML = original;
-                    this.style.borderColor = 'rgba(255,255,255,0.16)';
-                    this.style.color = '#fff';
-                }, 3000);
-            });
+    const swalTheme = () => {
+        const cs = getComputedStyle(document.documentElement);
+        return { background: cs.getPropertyValue('--panel').trim(), color: cs.getPropertyValue('--ink').trim(), confirmButtonColor: cs.getPropertyValue('--acc').trim() };
+    };
+
+    const copyText = text => navigator.clipboard && window.isSecureContext
+        ? navigator.clipboard.writeText(text)
+        : new Promise((res, rej) => {
+            const t = document.createElement('textarea');
+            t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+            document.body.appendChild(t); t.select();
+            const ok = document.execCommand('copy'); t.remove();
+            ok ? res() : rej();
         });
 
-        document.querySelector('.bookmark-btn').addEventListener('click', (e) => {
-            e.preventDefault();
+    const copyBtn = document.getElementById('copy-btn');
+    copyBtn.addEventListener('click', () => {
+        copyText(mobileCode).then(() => {
+            copyBtn.classList.add('done');
+            copyBtn.innerHTML = '<i class="ri-check-line"></i> <span>تم النسخ</span>';
             Swal.fire({
-                icon: 'info', title: 'للسحب فقط',
-                text: 'لا تضغط على الزر — اسحبه وأفلته في شريط الإشارات المرجعية بالأعلى.',
-                confirmButtonColor: '#6ea8ff', ...swalTheme
+                icon: 'success', title: 'تم نسخ الكود',
+                html: 'الصقه في شريط العنوان بصفحة التقييم، ثم اكتب حرف <b dir="ltr">j</b> في أوله.',
+                confirmButtonText: 'تمام', ...swalTheme()
             });
+            setTimeout(() => {
+                copyBtn.classList.remove('done');
+                copyBtn.innerHTML = '<i class="ri-file-copy-line"></i> <span>نسخ الكود</span>';
+            }, 3000);
+        }).catch(() => {
+            Swal.fire({ icon: 'error', title: 'تعذّر النسخ', text: 'جرّب مرة ثانية.', confirmButtonText: 'حسناً', ...swalTheme() });
         });
-    </script>
+    });
+
+    document.querySelector('.bookmark-btn').addEventListener('click', e => {
+        e.preventDefault();
+        Swal.fire({
+            icon: 'info', title: 'للسحب فقط',
+            text: 'لا تضغط على الزر — اسحبه وأفلته في شريط الإشارات المرجعية.',
+            confirmButtonText: 'فهمت', ...swalTheme()
+        });
+    });
+}
+</script>
 </body>
 </html>
