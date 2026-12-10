@@ -81,10 +81,10 @@
 
         #qm-sidebar { width: 400px; flex: none; display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid var(--line); overflow-y: auto; z-index: 2; transition: height .35s cubic-bezier(.25,1,.5,1); }
         .qm-handle { display: none; width: 44px; height: 5px; border-radius: 99px; background: var(--line2); margin: 10px auto 0; cursor: pointer; flex: none; }
-        .qm-head { display: flex; align-items: center; gap: 10px; padding: 14px 18px 12px; flex: none; }
+        .qm-head { display: flex; align-items: center; gap: 10px; padding: 14px 18px 12px; flex: none; background: var(--panel); }
         .qm-brand { display: flex; align-items: center; gap: 12px; flex: 1; cursor: default; }
         .qm-mark { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; color: var(--acc); border: 1px solid var(--line2); flex: none; }
-        .qm-title { margin: 0; font: 700 18px/1.2 Alexandria, sans-serif; }
+        .qm-title { margin: 0; font: 700 18px/1.2 Alexandria, sans-serif; color: var(--ink); background: none; }
         .qm-sub { margin: 2px 0 0; font-size: 12px; color: var(--mute); }
         .qm-ib { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: none; color: var(--mute) !important; display: grid; place-items: center; cursor: pointer; flex: none; transition: color .2s, border-color .2s; }
         .qm-ib:hover { color: var(--ink) !important; border-color: var(--line2); }
@@ -200,42 +200,44 @@
         @media (prefers-reduced-motion: reduce) { #qm-root *, #qm-root { animation: none !important; transition: none !important; } }
     `;
 
+    d.querySelectorAll('link[rel~="stylesheet"], style').forEach(n => n.remove());
+    d.documentElement.removeAttribute('style');
     d.body.innerHTML = `<style>${css}</style>
     <div id="qm-root" data-theme="${theme}">
-        <aside id="qm-sidebar">
+        <div id="qm-sidebar">
             <div class="qm-handle" id="qm-drag"></div>
-            <header class="qm-head">
+            <div class="qm-head">
                 <div class="qm-brand" id="qm-brand">
                     <span class="qm-mark">${ICON.mark}</span>
                     <div><h2 class="qm-title">المقيّم الآلي</h2><p class="qm-sub">تقييم المقررات — جامعة القصيم</p></div>
                 </div>
                 <button class="qm-ib" id="qm-theme" title="تبديل المظهر">${theme === 'dark' ? ICON.sun : ICON.moon}</button>
                 <button class="qm-ib" id="qm-close" title="إغلاق">${ICON.close}</button>
-            </header>
-            <section class="qm-sec qm-prog">
+            </div>
+            <div class="qm-sec qm-prog">
                 <div class="qm-prog-top">
                     <div class="qm-bigline"><span class="qm-big" id="qm-big">—</span><span class="qm-cap" id="qm-cap">جارٍ تحميل المقررات</span></div>
                     <span class="qm-time" id="qm-time">0:00</span>
                 </div>
                 <div class="qm-bar"><i id="qm-fill"></i></div>
                 <div class="qm-nums"><span class="n-ok"><b id="qm-done">0</b>مكتملة</span><span class="n-left"><b id="qm-left">0</b>متبقية</span><span class="n-bad"><b id="qm-fail">0</b>تعذّرت</span></div>
-            </section>
-            <section class="qm-courses">
+            </div>
+            <div class="qm-courses">
                 <div class="qm-sec-h"><h3>المقررات</h3><span class="qm-count" id="qm-count"></span></div>
                 <label class="qm-search">${ICON.search}<input type="search" id="qm-search" placeholder="ابحث برمز المقرر أو اسمه" autocomplete="off"></label>
                 <label class="qm-all"><input type="checkbox" class="qm-cb" id="qm-all">تحديد الكل</label>
                 <div class="qm-list" id="qm-list"><p class="qm-empty">جارٍ تحميل المقررات…</p></div>
-            </section>
-            <section class="qm-dock">
+            </div>
+            <div class="qm-dock">
                 <div class="qm-rate">
                     <div class="qm-sec-h"><h3>الإجابة الافتراضية</h3><span class="qm-hint">أسئلة التحقق تُجاب تلقائياً</span></div>
                     <div class="qm-scale" id="qm-rate" role="radiogroup" aria-label="الإجابة الافتراضية">${LEVELS.map((l, i) => `<button type="button" role="radio" data-v="${i}" aria-checked="${String(i) === initialRate}">${l}</button>`).join('')}</div>
                 </div>
                 <div class="qm-actions"><button id="qm-run" disabled>جارٍ التحميل</button><button id="qm-pause" title="إيقاف مؤقت">${ICON.pause}</button></div>
                 <div id="qm-status"><span class="qm-dot"></span><span id="qm-status-txt">جارٍ فتح صفحة التقييم…</span></div>
-                <footer class="qm-foot">Developed by <a href="https://t.me/MUTLAQ1" target="_blank">MUTLAQ</a></footer>
-            </section>
-        </aside>
+                <div class="qm-foot">Developed by <a href="https://t.me/MUTLAQ1" target="_blank">MUTLAQ</a></div>
+            </div>
+        </div>
         <div id="qm-frame-box"><div class="qm-frame-in"><iframe id="qm-ifr" src="${esc(location.href)}"></iframe></div></div>
     </div>`;
 
